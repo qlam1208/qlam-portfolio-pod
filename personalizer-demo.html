@@ -246,16 +246,25 @@ const img = (name, cx, cy, size, byH = false) => {
   return `<image href="${a.uri}" x="${L.f(cx - w / 2)}" y="${L.f(cy - h / 2)}" width="${L.f(w)}" height="${L.f(h)}" preserveAspectRatio="xMidYMid meet"/>`;
 };
 const fit = (str, maxW, base, k = 0.62) => Math.min(base, Math.floor(maxW / (str.length * k)));
+
+// ---- craft helpers: rays, lettering with offset shadow, worn-print distress ----
+const burst = (cx, cy, r0, r1, n, fill, op = 0.16) => { let p = ''; for (let i = 0; i < n; i += 1) { const a0 = (Math.PI * 2 / n) * i, a1 = a0 + (Math.PI * 2 / n) * 0.5; p += `<polygon points="${L.f(cx + r0 * Math.cos(a0))},${L.f(cy + r0 * Math.sin(a0))} ${L.f(cx + r1 * Math.cos(a0))},${L.f(cy + r1 * Math.sin(a0))} ${L.f(cx + r1 * Math.cos(a1))},${L.f(cy + r1 * Math.sin(a1))} ${L.f(cx + r0 * Math.cos(a1))},${L.f(cy + r0 * Math.sin(a1))}" fill="${fill}" opacity="${op}"/>`; } return p; };
+const lock = (str, x, y, size, fill, shade, o = {}, off = 9) => text(str, x + off, y + off, size, shade, o) + text(str, x, y, size, fill, o);
+const arcLock = (id, str, cx, cy, r, size, fill, shade, o = {}, off = 8) => arcText(id + 's', str, cx + off, cy + off, r, size, shade, o) + arcText(id, str, cx, cy, r, size, fill, o);
+const rule = (x1, x2, y, c, w = 5) => `<path d="M${x1},${y} L${x2},${y}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><circle cx="${x1 - 14}" cy="${y}" r="${w}" fill="${c}"/><circle cx="${x2 + 14}" cy="${y}" r="${w}" fill="${c}"/>`;
+const distress = (id, inner, h = 1200) => `<defs><filter id="ds${id}" x="0" y="0" width="1000" height="${h}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.38" numOctaves="3" seed="${id.length * 7 + 3}" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  16 0 0 0 -3.6" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></defs><g filter="url(#ds${id})">${inner}</g>`;
 const D = [];
 
 D.push({ id: '03', slug: 'spooky-season-pup-AI', title: 'Spooky Season (AI ghost pup)', product: 'tee', garment: '#111111', season: 'Halloween', niche: 'Pet', fields: ['PET NAME'],
   A: { pet: 'Cooper' }, B: { pet: 'Bella' },
-  make: (d, p) => `
-    ${arcText(p + 'a', 'SPOOKY SEASON', 500, 610, 370, 118, '#FF8A1F', { ls: 3 })}
-    ${[[160, 150], [850, 130]].map(([x, y], i) => star(x, y, 20, i % 2 ? '#B58CFF' : '#F6E7CB')).join('')}
+  make: (d, p) => distress('a03', `
+    ${burst(500, 700, 260, 600, 30, '#B58CFF', 0.13)}
+    ${arcLock(p + 'a', 'SPOOKY SEASON', 500, 610, 370, 118, '#FF8A1F', '#7C55D1', { ls: 3, stroke: '#111', sw: 6 })}
+    ${[[160, 150], [850, 130], [90, 620], [910, 600]].map(([x, y], i) => star(x, y, 20, i % 2 ? '#B58CFF' : '#F6E7CB')).join('')}
     ${img('ghost-pup', 500, 700, 690)}
-    ${banner(500, 1085, 600, 90, '#B58CFF', '#7C55D1')}
-    ${(() => { const t = `${d.pet.toUpperCase()} • BOO CREW`; const z = fit(t, 560, 54, 0.66); return text(t, 500, 1085 + z * 0.36, z, '#111', { font: 'Rockwell', weight: 'bold', ls: 3 }); })()}` });
+    ${banner(500, 1085, 560, 90, '#B58CFF', '#7C55D1')}
+    ${(() => { const t = `${d.pet.toUpperCase()} • BOO CREW`; const z = fit(t, 520, 54, 0.66); return text(t, 500, 1085 + z * 0.36, z, '#111', { font: 'Rockwell', weight: 'bold', ls: 3 }); })()}
+    ${rule(70, 190, 1085, '#FF8A1F')}${rule(810, 930, 1085, '#FF8A1F')}`) });
 
 const ringOrn = (d, p, art, top, artFn, bottomText) => `
     <circle cx="500" cy="500" r="480" fill="#7E1428"/>
@@ -275,13 +284,15 @@ D.push({ id: '06c', slug: 'merry-meowmas-ornament-AI', title: 'Merry Meowmas (AI
 
 D.push({ id: '05', slug: 'family-christmas-wreath-AI', title: 'Family Christmas (AI wreath)', product: 'hoodie', garment: '#eadfc9', season: 'Christmas', niche: 'Family', fields: ['SURNAME', 'YEAR'],
   A: { name: 'Johnson', year: '2026' }, B: { name: 'Martinez', year: '2026' },
-  make: (d, p) => `
+  make: (d, p) => distress('a05', `
+    ${burst(500, 370, 300, 470, 24, '#2F6B45', 0.06)}
     ${img('wreath', 500, 370, 650)}
     ${text(d.year, 500, 350, 74, '#7E1428', { font: 'Georgia', weight: 'bold', ls: 6 })}
     ${text('THE', 500, 815, 56, '#2F6B45', { font: 'Georgia', weight: 'bold', ls: 14 })}
-    ${text(d.name.toUpperCase(), 500, 930, d.name.length > 8 ? 108 : 136, '#7E1428', { font: 'Georgia', weight: 'bold', ls: 6 })}
-    ${text('FAMILY', 500, 995, 50, '#2F6B45', { font: 'Georgia', weight: 'bold', ls: 20 })}
-    ${text('Christmas', 500, 1130, 130, '#2F6B45', { font: 'Segoe Script', weight: 'bold' })}` });
+    ${lock(d.name.toUpperCase(), 500, 930, d.name.length > 8 ? 108 : 136, '#7E1428', '#E8B44A', { font: 'Georgia', weight: 'bold', ls: 6 }, 5)}
+    ${rule(140, 320, 990, '#2F6B45', 4)}${rule(680, 860, 990, '#2F6B45', 4)}
+    ${text('FAMILY', 500, 1003, 50, '#2F6B45', { font: 'Georgia', weight: 'bold', ls: 20 })}
+    ${lock('Christmas', 500, 1130, 130, '#2F6B45', '#E8B44A', { font: 'Segoe Script', weight: 'bold' }, 5)}`) });
 
 D.push({ id: '08', slug: 'forever-in-our-hearts-ornament-AI', title: 'Forever in Our Hearts (AI watercolor)', product: 'ornament', garment: '#f4efe6', season: 'Christmas / year-round', niche: 'Pet memorial', fields: ['PET NAME', 'YEARS'],
   A: { pet: 'Max', years: '2012 – 2025' }, B: { pet: 'Daisy', years: '2010 – 2024' },
@@ -295,52 +306,66 @@ D.push({ id: '08', slug: 'forever-in-our-hearts-ornament-AI', title: 'Forever in
 
 D.push({ id: '09', slug: 'better-together-valentine-AI', title: 'Better Together Since (AI heart hands)', product: 'tee', garment: '#6d1a2e', season: 'Valentine\'s Day / Anniversary', niche: 'Couples', fields: ['NAME 1', 'NAME 2', 'YEAR'],
   A: { n1: 'Emma', n2: 'Jake', year: '2019' }, B: { n1: 'Sofia', n2: 'Daniel', year: '2015' },
-  make: (d, p) => `
-    ${img('heart-hands', 500, 300, 660)}
-    ${text('BETTER', 500, 690, 104, '#F6E7CB', { font: 'Georgia', weight: 'bold', ls: 10 })}
-    ${text('together', 500, 810, 120, '#F6C1CB', { font: 'Segoe Script', weight: 'bold' })}
-    ${text(`${d.n1} & ${d.n2}`, 500, 950, d.n1.length + d.n2.length > 11 ? 96 : 120, '#F6E7CB', { font: 'Georgia', weight: 'bold', ls: 4 })}
-    ${text(`SINCE ${d.year}`, 500, 1040, 64, '#E8B44A', { font: 'Georgia', weight: 'bold', ls: 14 })}` });
+  make: (d, p) => distress('a09', `
+    <rect x="50" y="40" width="900" height="1120" rx="46" fill="none" stroke="#E8B44A" stroke-width="5"/>
+    <rect x="72" y="62" width="856" height="1076" rx="34" fill="none" stroke="#F6C1CB" stroke-width="2.5" stroke-dasharray="2 12" stroke-linecap="round"/>
+    ${burst(500, 300, 220, 470, 24, '#F6C1CB', 0.09)}
+    ${img('heart-hands', 500, 300, 640)}
+    ${lock('BETTER', 500, 690, 108, '#F6E7CB', '#3d0d19', { font: 'Georgia', weight: 'bold', ls: 10 }, 6)}
+    ${lock('together', 500, 810, 128, '#F6C1CB', '#3d0d19', { font: 'Segoe Script', weight: 'bold' }, 6)}
+    ${rule(110, 320, 905, '#E8B44A', 4)}${rule(680, 890, 905, '#E8B44A', 4)}${heart(500, 902, 46, '#E8B44A')}
+    ${text(`${d.n1} & ${d.n2}`, 500, 1000, d.n1.length + d.n2.length > 11 ? 92 : 116, '#F6E7CB', { font: 'Georgia', weight: 'bold', ls: 4 })}
+    ${text(`SINCE ${d.year}`, 500, 1085, 60, '#E8B44A', { font: 'Georgia', weight: 'bold', ls: 14 })}`) });
 
 D.push({ id: '11', slug: 'mama-retro-kids-names-AI', title: 'Mama (AI groovy floral wreath)', product: 'tee', garment: '#f1e4cf', season: 'Mother\'s Day', niche: 'Family', fields: ['KIDS NAMES (1-5)'],
   A: { kids: ['Ava', 'Noah', 'Lily'] }, B: { kids: ['Mia', 'Ethan'] },
   make: (d, p) => {
     const names = d.kids.join(' · ').toUpperCase();
-    return `
-    ${img('floral-wreath', 500, 510, 940)}
-    ${text('mama', 500, 548, 118, '#7a3b10', { font: 'Segoe Script', weight: 'bold' })}
+    return distress('a11', `
+    ${img('floral-wreath', 500, 500, 940)}
+    ${lock('mama', 500, 548, 124, '#7a3b10', '#F2B134', { font: 'Segoe Script', weight: 'bold' }, 5)}
     ${text(names, 500, 625, fit(names, 400, 40, 0.64), '#7a3b10', { font: 'Rockwell', weight: 'bold', ls: 3 })}
-    ${text('FIRST MOTHER’S DAY OF MANY', 500, 1070, 38, '#E9546B', { font: 'Rockwell', weight: 'bold', ls: 6 })}
-    ${[[330, 1135], [500, 1150], [670, 1135]].map(([x, y], i) => heart(x, y, 54, i === 1 ? '#E9546B' : '#F2894B')).join('')}`;
+    ${[['#E9546B', 0], ['#F2894B', 22], ['#F2B134', 44]].map(([c, o]) => `<path d="M170,${1040 + o} Q500,${960 + o} 830,${1040 + o}" fill="none" stroke="${c}" stroke-width="13" stroke-linecap="round"/>`).join('')}
+    ${text('FIRST MOTHER’S DAY OF MANY', 500, 1150, 38, '#E9546B', { font: 'Rockwell', weight: 'bold', ls: 6 })}`);
   } });
 
 // ---- second batch (arts 01, 02, 04, 07, 10, 12) ----
 D.push({ id: '01', slug: 'dog-mom-est-AI', title: 'Dog Mom Est. (AI retro heart pup)', product: 'tee', garment: '#1d1d1f', season: 'Mother\'s Day / evergreen', niche: 'Pet', fields: ['PET NAME', 'YEAR'],
   A: { pet: 'Biscuit', year: '2021' }, B: { pet: 'Luna & Max', year: '2018' },
-  make: (d, p) => `
-    ${img('dog-heart', 500, 330, 560, true)}
-    ${text('DOG MOM', 500, 835, 200, '#F6E7CB', { ls: 10 })}
-    ${banner(500, 975, 700, 90, '#FF6B6B', '#C94A4A')}
-    ${(() => { const t = `EST. ${d.year} • ${d.pet.toUpperCase()}`; const z = fit(t, 640, 54, 0.66); return text(t, 500, 975 + z * 0.36, z, '#1d1d1f', { font: 'Rockwell', weight: 'bold', ls: 3 }); })()}
-    ${[[110, 650], [890, 650], [130, 330], [870, 330]].map(([x, y], i) => L.sparkle(x, y, 26, i % 2 ? '#F2B134' : '#FF6B6B')).join('')}` });
+  make: (d, p) => distress('a01', `
+    ${burst(500, 345, 300, 560, 28, '#F2B134', 0.14)}
+    <circle cx="500" cy="345" r="318" fill="#7E1428"/>
+    <circle cx="500" cy="345" r="318" fill="none" stroke="#F6E7CB" stroke-width="10"/>
+    <circle cx="500" cy="345" r="340" fill="none" stroke="#F2B134" stroke-width="5" stroke-dasharray="2 13" stroke-linecap="round"/>
+    ${img('dog-heart', 500, 335, 540, true)}
+    ${lock('DOG MOM', 500, 835, 205, '#F6E7CB', '#C94A4A', { ls: 10 })}
+    ${rule(110, 250, 965, '#F2B134')}${rule(750, 890, 965, '#F2B134')}
+    ${banner(500, 965, 480, 84, '#FF6B6B', '#C94A4A')}
+    ${(() => { const t = `EST. ${d.year} • ${d.pet.toUpperCase()}`; const z = fit(t, 440, 50, 0.66); return text(t, 500, 965 + z * 0.36, z, '#1d1d1f', { font: 'Rockwell', weight: 'bold', ls: 3 }); })()}
+    ${[[92, 640], [908, 640], [120, 180], [880, 180]].map(([x, y], i) => L.sparkle(x, y, 30, i % 2 ? '#F2B134' : '#FF6B6B')).join('')}`) });
 
 D.push({ id: '02', slug: 'cat-dad-sunset-AI', title: 'Cat Dad (AI retro sunset cat)', product: 'tee', garment: '#14233a', season: 'Father\'s Day / evergreen', niche: 'Pet', fields: ['CAT NAME'],
   A: { pet: 'Mochi' }, B: { pet: 'Oliver' },
-  make: (d, p) => `
+  make: (d, p) => distress('a02', `
+    ${burst(500, 400, 250, 560, 36, '#F2894B', 0.1)}
     ${img('cat-sunset', 500, 400, 760)}
-    ${text('CAT DAD', 500, 880, 220, '#F6E7CB', { ls: 12 })}
-    ${(() => { const t = `${d.pet}'s Human`; const z = fit(t, 600, 84, 0.5); return text(t, 500, 1010, z, '#F6C65B', { font: 'Segoe Script', weight: 'bold' }); })()}
-    ${[[110, 880], [890, 880], [150, 1080], [850, 1080]].map(([x, y]) => star(x, y, 18, '#F6E7CB')).join('')}` });
+    ${lock('CAT DAD', 500, 880, 225, '#F6E7CB', '#E8604C', { ls: 12 }, 10)}
+    ${rule(60, 230, 1005, '#F6C65B', 4)}${rule(770, 940, 1005, '#F6C65B', 4)}
+    ${(() => { const t = `${d.pet}'s Human`; const z = fit(t, 440, 84, 0.5); return text(t, 500, 1022, z, '#F6C65B', { font: 'Segoe Script', weight: 'bold' }); })()}
+    ${[0, 1, 2].map(i => `<rect x="${360 + i * 0}" y="${1100 + i * 20}" width="${280 - i * 70}" height="8" rx="4" fill="#E8604C" transform="translate(${i * 35} 0)"/>`).join('')}
+    ${[[110, 880], [890, 880]].map(([x, y]) => star(x, y, 20, '#F6E7CB')).join('')}`) });
 
 D.push({ id: '04', slug: 'witchy-vibes-cat-AI', title: 'Witchy Vibes (AI celestial cat)', product: 'hoodie', garment: '#2b1b3d', season: 'Halloween', niche: 'Pet', fields: ['CAT NAME'],
   A: { pet: 'Salem Jr.' }, B: { pet: 'Pumpkin' },
-  make: (d, p) => `
+  make: (d, p) => distress('a04', `
+    ${burst(500, 395, 335, 520, 30, '#B58CFF', 0.2)}
     <circle cx="500" cy="395" r="330" fill="#D9C8F2"/>
     <circle cx="500" cy="395" r="344" fill="none" stroke="#F6C65B" stroke-width="6" stroke-dasharray="2 14" stroke-linecap="round"/>
     ${img('witchy-cat', 500, 385, 640, true)}
-    ${text('WITCHY', 500, 925, 190, '#F6E7CB', { ls: 12 })}
-    ${text('VIBES', 500, 1055, 130, '#F6C65B', { ls: 22 })}
-    ${(() => { const t = `${d.pet} the Familiar`; const z = fit(t, 600, 56, 0.5); return text(t, 500, 1140, z, '#B58CFF', { font: 'Segoe Script', weight: 'bold' }); })()}` });
+    ${[[110, 250], [890, 250], [150, 610], [860, 590]].map(([x, y], i) => L.sparkle(x, y, i % 2 ? 22 : 30, '#F6C65B')).join('')}
+    ${lock('WITCHY', 500, 925, 195, '#F6E7CB', '#7C55D1', { ls: 12 })}
+    ${lock('VIBES', 500, 1055, 130, '#F6C65B', '#7C55D1', { ls: 22 }, 7)}
+    ${(() => { const t = `${d.pet} the Familiar`; const z = fit(t, 600, 56, 0.5); return text(t, 500, 1140, z, '#B58CFF', { font: 'Segoe Script', weight: 'bold' }); })()}`) });
 
 D.push({ id: '07', slug: 'nice-list-mug-AI', title: 'On the Nice List* (AI guilty beagle mug)', product: 'mug', garment: '#ffffff', season: 'Christmas', niche: 'Pet / humor', fields: ['NAME'],
   A: { pet: 'Biscuit' }, B: { pet: 'Mr. Whiskers' },
