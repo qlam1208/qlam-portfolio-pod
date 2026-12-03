@@ -65,6 +65,10 @@ section h2{font:800 clamp(34px,4.4vw,56px)/1 var(--disp);letter-spacing:-.03em;m
 .card .ph{position:relative;border-radius:20px;overflow:hidden;background:#e4e2de;aspect-ratio:1}
 .card .ph img{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
 .card:hover .ph img{transform:scale(1.045)}
+.card .ph.tall{aspect-ratio:3/4}
+.card .ph .alt{position:absolute;inset:0;background:#e9e6e1;opacity:0;transition:opacity .35s}
+.card .ph .alt img{object-fit:contain;transform:none!important}
+.card:hover .ph .alt,.card:focus-visible .ph .alt{opacity:1}
 .card .go{position:absolute;left:14px;bottom:14px;background:var(--paper);padding:8px 16px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;transform:translateY(6px);transition:.25s}
 .card:hover .go,.card:focus-visible .go{opacity:1;transform:none}
 .card h4{font:700 19px/1.25 var(--disp);letter-spacing:-.01em;margin:14px 2px 0}
@@ -95,7 +99,10 @@ footer .wrap{border-top:1px solid var(--line);padding-top:24px}
 @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.985)}}
 .box .x{position:absolute;right:16px;top:16px;width:42px;height:42px;border-radius:50%;border:0;background:var(--paper);font-size:24px;line-height:1;cursor:pointer;z-index:2;box-shadow:0 4px 14px rgba(0,0,0,.15)}
 .box .in{display:grid;grid-template-columns:1.1fr 1fr}
-.box .in>img{width:100%;aspect-ratio:1;object-fit:cover}
+.box .in>.pic{position:relative;background:#e9e6e1}.box .in>.pic>img{width:100%;aspect-ratio:1;object-fit:cover;display:block}.box .in>.pic>img.tall{aspect-ratio:3/4}
+.vw{position:absolute;left:16px;bottom:16px;display:flex;gap:6px;background:rgba(255,255,255,.92);padding:5px;border-radius:999px}
+.vw button{border:0;background:none;padding:8px 16px;border-radius:999px;font-weight:600;font-size:14px;cursor:pointer}
+.vw button.on{background:var(--ink);color:#fff}
 .box .side{padding:44px 40px 36px}
 .box h3{font:800 38px/1.05 var(--disp);letter-spacing:-.03em;margin:0 0 6px}
 .box .sub{color:var(--graphite);font-size:17px}
@@ -187,23 +194,25 @@ const CAT=[
  {n:"Apparel",t:["Tee","Hoodie"],d:"Tees and hoodies in seasonal and gift themes, from Halloween to Mother's Day."},
  {n:"Mugs",t:["Mug"],d:"Wrap-around prints made for gifting."},
  {n:"Ornaments",t:["Ornament"],d:"Round ceramic ornaments with names and years."}];
+const MODEL=new Set(['01','02','03','04','05','09','11']);
 const catOf=p=>CAT.find(c=>c.t.includes(p)).n;
 const $=s=>document.querySelector(s);
 
 $('#groups').innerHTML=CAT.map(c=>{
   const items=D.filter(d=>c.t.includes(d[2]));
   return `<div class="cat"><div class="side"><h3>${c.n}</h3><p>${c.d}</p><span class="n">${items.length} designs</span></div>
-  <div class="grid${items.length===2?' two':''}">${items.map(d=>`<button class="card" data-id="${d[0]}"><div class="ph"><img loading="lazy" src="img/${d[0]}.jpg" alt="${d[1]} ${d[2].toLowerCase()} mockup"><span class="go">Personalize</span></div><h4>${d[1]}</h4><div class="m">${d[2]}, ${d[3]}</div></button>`).join('')}</div></div>`}).join('');
+  <div class="grid${items.length===2?' two':''}">${items.map(d=>`<button class="card" data-id="${d[0]}">${MODEL.has(d[0])?`<div class="ph tall"><img loading="lazy" src="model/${d[0]}.jpg" alt="${d[1]} ${d[2].toLowerCase()} worn on a model"><span class="alt"><img loading="lazy" src="img/${d[0]}.jpg" alt=""></span><span class="go">Personalize</span></div>`:`<div class="ph"><img loading="lazy" src="img/${d[0]}.jpg" alt="${d[1]} ${d[2].toLowerCase()} mockup"><span class="go">Personalize</span></div>`}<h4>${d[1]}</h4><div class="m">${d[2]}, ${d[3]}</div></button>`).join('')}</div></div>`}).join('');
 document.querySelectorAll('.card').forEach(b=>b.onclick=()=>openD(b.dataset.id));
 
 function openD(id){
   const d=D.find(x=>x[0]===id);
   $('#box').className='box';
-  $('#box').innerHTML=`<button class="x" aria-label="Close">×</button><div class="in"><img src="img/${id}.jpg" alt="${d[1]} mockup"><div class="side"><h3>${d[1]}</h3><div class="sub">${d[2]}, ${catOf(d[2]).toLowerCase()}</div>
+  $('#box').innerHTML=`<button class="x" aria-label="Close">×</button><div class="in"><div class="pic">${MODEL.has(id)?`<img class="tall" id="mpic" src="model/${id}.jpg" alt="${d[1]} worn on a model"><div class="vw"><button class="on" data-s="model/${id}.jpg">On model</button><button data-s="img/${id}.jpg">Flat</button></div>`:`<img src="img/${id}.jpg" alt="${d[1]} mockup">`}</div><div class="side"><h3>${d[1]}</h3><div class="sub">${d[2]}, ${catOf(d[2]).toLowerCase()}</div>
   <dl><dt>Season</dt><dd>${d[3]}</dd><dt>Audience</dt><dd>${d[4]}</dd><dt>Personalized</dt><dd>${d[5].join(', ')}</dd></dl>
   <div class="pr" style="--mock:${d[6]}"><figure><div class="pb"><img src="print/${id}A.png" alt=""></div><figcaption>Print file, version A</figcaption></figure><figure><div class="pb"><img src="print/${id}B.png" alt=""></div><figcaption>Version B</figcaption></figure></div></div></div>
   <div class="pz"><h4>Personalize this design</h4><iframe id="pzf" src="personalizer-demo.html?d=${id}&embed=1" title="Personalizer for ${d[1]}"></iframe></div>`;
   show();
+  document.querySelectorAll('.vw button').forEach(b=>b.onclick=()=>{const p=$('#mpic');p.src=b.dataset.s;p.classList.toggle('tall',b.dataset.s.startsWith('model'));document.querySelectorAll('.vw button').forEach(x=>x.classList.toggle('on',x===b))});
 }
 function show(){$('#modal').classList.add('on');document.body.style.overflow='hidden';$('#box .x').focus()}
 function shut(){$('#modal').classList.remove('on');document.body.style.overflow='';const v=$('#box video');if(v)v.pause();$('#box').innerHTML=''}
