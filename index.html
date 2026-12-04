@@ -196,19 +196,23 @@ const CAT=[
  {n:"Ornaments",t:["Ornament"],d:"Round ceramic ornaments with names and years."}];
 const MODEL=new Set(['01','02','03','04','05','09','11']);
 const LIFE={'11':['tee','new'],'05':['tee','new'],'03':['tee'],'04':['tee','new'],'01':['new']};
+const CARDPIC={'03':'life/tee_03.jpg','11':'life/tee_11.jpg','05':'life/new_05.jpg'};   // female-model lead photo for these cards
+const APPAREL_ORDER=['01','03','02','11','09','05','04'];  // male, female, male, female ...
+const lead=id=>CARDPIC[id]||`model/${id}.jpg`;
+const photos=id=>[lead(id)].concat((LIFE[id]||[]).map(k=>`life/${k}_${id}.jpg`),CARDPIC[id]?[`model/${id}.jpg`]:[]).filter((x,i,a)=>a.indexOf(x)===i);
 const catOf=p=>CAT.find(c=>c.t.includes(p)).n;
 const $=s=>document.querySelector(s);
 
 $('#groups').innerHTML=CAT.map(c=>{
-  const items=D.filter(d=>c.t.includes(d[2]));
+  const items=D.filter(d=>c.t.includes(d[2]));if(c.n==='Apparel')items.sort((x,y)=>APPAREL_ORDER.indexOf(x[0])-APPAREL_ORDER.indexOf(y[0]));
   return `<div class="cat"><div class="side"><h3>${c.n}</h3><p>${c.d}</p><span class="n">${items.length} designs</span></div>
-  <div class="grid${items.length===2?' two':''}">${items.map(d=>`<button class="card" data-id="${d[0]}">${MODEL.has(d[0])?`<div class="ph tall"><img loading="lazy" src="model/${d[0]}.jpg" alt="${d[1]} ${d[2].toLowerCase()} worn on a model"><span class="alt"><img loading="lazy" src="img/${d[0]}.jpg" alt=""></span><span class="go">Personalize</span></div>`:`<div class="ph"><img loading="lazy" src="img/${d[0]}.jpg" alt="${d[1]} ${d[2].toLowerCase()} mockup"><span class="go">Personalize</span></div>`}<h4>${d[1]}</h4><div class="m">${d[2]}, ${d[3]}</div></button>`).join('')}</div></div>`}).join('');
+  <div class="grid${items.length===2?' two':''}">${items.map(d=>`<button class="card" data-id="${d[0]}">${MODEL.has(d[0])?`<div class="ph tall"><img loading="lazy" src="${lead(d[0])}" alt="${d[1]} ${d[2].toLowerCase()} worn on a model"><span class="alt"><img loading="lazy" src="img/${d[0]}.jpg" alt=""></span><span class="go">Personalize</span></div>`:`<div class="ph"><img loading="lazy" src="img/${d[0]}.jpg" alt="${d[1]} ${d[2].toLowerCase()} mockup"><span class="go">Personalize</span></div>`}<h4>${d[1]}</h4><div class="m">${d[2]}, ${d[3]}</div></button>`).join('')}</div></div>`}).join('');
 document.querySelectorAll('.card').forEach(b=>b.onclick=()=>openD(b.dataset.id));
 
 function openD(id){
   const d=D.find(x=>x[0]===id);
   $('#box').className='box';
-  $('#box').innerHTML=`<button class="x" aria-label="Close">×</button><div class="in"><div class="pic">${MODEL.has(id)?`<img class="tall" id="mpic" src="model/${id}.jpg" alt="${d[1]} worn on a model"><div class="vw"><button class="on" data-s="model/${id}.jpg">On model</button>${(LIFE[id]||[]).map((k,n)=>`<button data-s="life/${k}_${id}.jpg">Photo ${n+2}</button>`).join('')}<button data-s="img/${id}.jpg">Flat</button></div>`:`<img src="img/${id}.jpg" alt="${d[1]} mockup">`}</div><div class="side"><h3>${d[1]}</h3><div class="sub">${d[2]}, ${catOf(d[2]).toLowerCase()}</div>
+  $('#box').innerHTML=`<button class="x" aria-label="Close">×</button><div class="in"><div class="pic">${MODEL.has(id)?`<img class="tall" id="mpic" src="${lead(id)}" alt="${d[1]} worn on a model"><div class="vw">${photos(id).map((u,n)=>`<button${n?'':' class="on"'} data-s="${u}">${n?'Photo '+(n+1):'On model'}</button>`).join('')}<button data-s="img/${id}.jpg">Flat</button></div>`:`<img src="img/${id}.jpg" alt="${d[1]} mockup">`}</div><div class="side"><h3>${d[1]}</h3><div class="sub">${d[2]}, ${catOf(d[2]).toLowerCase()}</div>
   <dl><dt>Season</dt><dd>${d[3]}</dd><dt>Audience</dt><dd>${d[4]}</dd><dt>Personalized</dt><dd>${d[5].join(', ')}</dd></dl>
   <div class="pr" style="--mock:${d[6]}"><figure><div class="pb"><img src="print/${id}A.png" alt=""></div><figcaption>Print file, version A</figcaption></figure><figure><div class="pb"><img src="print/${id}B.png" alt=""></div><figcaption>Version B</figcaption></figure></div></div></div>
   <div class="pz"><h4>Personalize this design</h4><iframe id="pzf" src="personalizer-demo.html?d=${id}&embed=1" title="Personalizer for ${d[1]}"></iframe></div>`;
