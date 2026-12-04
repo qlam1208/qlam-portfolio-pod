@@ -222,7 +222,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 addEventListener('message',e=>{if(e.data&&e.data.podH){const f=document.getElementById('pzf');if(f)f.style.height=Math.min(e.data.podH+4,2400)+'px'}});
 
 const EXTRA=[['W1','Mama, white tee'],['W2','Family Christmas, sweatshirt'],['W3','Spooky Season, white tee']];
-$('#strip').innerHTML=EXTRA.concat(D).map(d=>`<button class="reel" data-id="${d[0]}" aria-label="Play video: ${d[1]}"><img loading="lazy" src="reels/${d[0]}.jpg" alt=""><span class="pl"></span><span class="cap">${d[1]}</span></button>`).join('');
+$('#strip').innerHTML=['01','W1','02','W2','03','W3','04','06','05','06c','09','07','11','08','10','12'].map(i=>EXTRA.concat(D).find(x=>x[0]===i)).map(d=>`<button class="reel" data-id="${d[0]}" aria-label="Play video: ${d[1]}"><img loading="lazy" src="reels/${d[0]}.jpg" alt=""><span class="pl"></span><span class="cap">${d[1]}</span></button>`).join('');
 $('#strip').onclick=e=>{const b=e.target.closest('.reel');if(!b)return;
   $('#box').className='box vm';
   $('#box').innerHTML=`<button class="x" aria-label="Close">×</button><video src="reels/${b.dataset.id}.mp4" controls autoplay playsinline></video>`;show()};
