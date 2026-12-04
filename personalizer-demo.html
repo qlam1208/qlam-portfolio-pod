@@ -427,7 +427,7 @@ const printSvg = (d, data) => {
   return { w, h, svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${vb}">${fontFix(d.make(data, 'dl'))}</svg>` };
 };
 
-let cur = 0, data = null, garment = null, token = 0;
+let cur = 0, data = null, garment = null, token = 0, qColor = null;
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const dataFor = (d) => clone(d.A);
 const cv = document.getElementById('cv');
@@ -545,7 +545,7 @@ function renderFields() {
 function renderSwatches() {
   const d = DESIGNS[cur]; const wrap = document.getElementById('garmentWrap'); const sw = document.getElementById('sw');
   const show = d.product === 'tee' || d.product === 'hoodie'; wrap.style.display = show ? '' : 'none'; sw.innerHTML = '';
-  [d.garment, ...COLORS.filter(c => c !== d.garment)].forEach((c) => {
+  const first = qColor || d.garment; [first, ...COLORS.filter(c => c !== first)].forEach((c) => {
     const b = document.createElement('button'); b.style.background = c; b.title = c; b.setAttribute('aria-pressed', c === garment);
     b.onclick = () => { garment = c; renderSwatches(); paint().catch(console.error); }; sw.appendChild(b);
   });
@@ -559,6 +559,7 @@ function loadPreviewVideo(d) { pvbox.hidden = true; pv.removeAttribute('src'); p
 
 function select(i) {
   cur = i; const d = DESIGNS[i]; data = dataFor(d); garment = d.garment;
+  { const qc = new URLSearchParams(location.search).get('c'); qColor = qc && /^#[0-9a-f]{6}$/i.test(qc) ? qc.toLowerCase() : null; if (qColor) garment = qColor; }   // ?c=#hex: start on the colour the model photo shows
   document.querySelectorAll('.chip').forEach((c, j) => c.setAttribute('aria-pressed', j === i));
   renderFields(); renderSwatches(); renderMockups(); loadPreviewVideo(d); paint().catch(console.error);
 }
