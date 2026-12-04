@@ -195,6 +195,7 @@ const CAT=[
  {n:"Mugs",t:["Mug"],d:"Wrap-around prints made for gifting."},
  {n:"Ornaments",t:["Ornament"],d:"Round ceramic ornaments with names and years."}];
 const MODEL=new Set(['01','02','03','04','05','09','11']);
+const LIFE={'11':['tee','new'],'05':['tee','new'],'03':['tee'],'04':['tee','new'],'01':['new']};
 const catOf=p=>CAT.find(c=>c.t.includes(p)).n;
 const $=s=>document.querySelector(s);
 
@@ -207,12 +208,12 @@ document.querySelectorAll('.card').forEach(b=>b.onclick=()=>openD(b.dataset.id))
 function openD(id){
   const d=D.find(x=>x[0]===id);
   $('#box').className='box';
-  $('#box').innerHTML=`<button class="x" aria-label="Close">×</button><div class="in"><div class="pic">${MODEL.has(id)?`<img class="tall" id="mpic" src="model/${id}.jpg" alt="${d[1]} worn on a model"><div class="vw"><button class="on" data-s="model/${id}.jpg">On model</button><button data-s="img/${id}.jpg">Flat</button></div>`:`<img src="img/${id}.jpg" alt="${d[1]} mockup">`}</div><div class="side"><h3>${d[1]}</h3><div class="sub">${d[2]}, ${catOf(d[2]).toLowerCase()}</div>
+  $('#box').innerHTML=`<button class="x" aria-label="Close">×</button><div class="in"><div class="pic">${MODEL.has(id)?`<img class="tall" id="mpic" src="model/${id}.jpg" alt="${d[1]} worn on a model"><div class="vw"><button class="on" data-s="model/${id}.jpg">On model</button>${(LIFE[id]||[]).map((k,n)=>`<button data-s="life/${k}_${id}.jpg">Photo ${n+2}</button>`).join('')}<button data-s="img/${id}.jpg">Flat</button></div>`:`<img src="img/${id}.jpg" alt="${d[1]} mockup">`}</div><div class="side"><h3>${d[1]}</h3><div class="sub">${d[2]}, ${catOf(d[2]).toLowerCase()}</div>
   <dl><dt>Season</dt><dd>${d[3]}</dd><dt>Audience</dt><dd>${d[4]}</dd><dt>Personalized</dt><dd>${d[5].join(', ')}</dd></dl>
   <div class="pr" style="--mock:${d[6]}"><figure><div class="pb"><img src="print/${id}A.png" alt=""></div><figcaption>Print file, version A</figcaption></figure><figure><div class="pb"><img src="print/${id}B.png" alt=""></div><figcaption>Version B</figcaption></figure></div></div></div>
   <div class="pz"><h4>Personalize this design</h4><iframe id="pzf" src="personalizer-demo.html?d=${id}&embed=1" title="Personalizer for ${d[1]}"></iframe></div>`;
   show();
-  document.querySelectorAll('.vw button').forEach(b=>b.onclick=()=>{const p=$('#mpic');p.src=b.dataset.s;p.classList.toggle('tall',b.dataset.s.startsWith('model'));document.querySelectorAll('.vw button').forEach(x=>x.classList.toggle('on',x===b))});
+  document.querySelectorAll('.vw button').forEach(b=>b.onclick=()=>{const p=$('#mpic');p.src=b.dataset.s;p.classList.toggle('tall',!b.dataset.s.startsWith('img/'));document.querySelectorAll('.vw button').forEach(x=>x.classList.toggle('on',x===b))});
 }
 function show(){$('#modal').classList.add('on');document.body.style.overflow='hidden';$('#box .x').focus()}
 function shut(){$('#modal').classList.remove('on');document.body.style.overflow='';const v=$('#box video');if(v)v.pause();$('#box').innerHTML=''}
