@@ -183,7 +183,7 @@ const D=[
 ["09","Better Together Since","Tee","Valentine's Day, anniversary","Couples",["Name 1","Name 2","Year"],"#6d1a2e"],
 ["11","Mama","Tee","Mother's Day","Family",["Kids' names (1 to 5)"],"#f2f4f6"],
 ["04","Witchy Vibes","Hoodie","Halloween","Pets",["Cat name"],"#2b1b3d"],
-["05","Family Christmas","Hoodie","Christmas","Family",["Surname","Year"],"#b4b7bb"],
+["05","Family Christmas","Hoodie","Christmas","Family",["Surname","Year"],"#eadfc9"],
 ["07","On the Nice List*","Mug","Christmas","Pets, humor",["Name"],"#e9e9e9"],
 ["10","My Favorite Person","Mug","Valentine's Day","Couples",["Name 1","Name 2"],"#e9e9e9"],
 ["06","Merry Woofmas","Ornament","Christmas","Pets",["Pet name","Year"],"#f4efe6"],
@@ -195,9 +195,9 @@ const CAT=[
  {n:"Mugs",t:["Mug"],d:"Wrap-around prints made for gifting."},
  {n:"Ornaments",t:["Ornament"],d:"Round ceramic ornaments with names and years."}];
 const MODEL=new Set(['01','02','03','04','05','09','11']);
-const LIFE={'11':['tee','new'],'05':['tee','new'],'03':['tee'],'04':['tee','new'],'01':['new']};
-const SHOWN={'03':'#f2f4f6','11':'#f2f4f6','05':'#b4b7bb'};   // garment colour worn by the lead model photo, used for the flat mockup and the personalizer preview
-const CARDPIC={'03':'life/tee_03.jpg','11':'life/tee_11.jpg','05':'life/new_05.jpg'};   // female-model lead photo for these cards
+const LIFE={'11':['tee'],'03':['tee']};
+const SHOWN={'03':'#f2f4f6','11':'#f2f4f6'};   // garment colour worn by the lead model photo, used for the flat mockup and the personalizer preview
+const CARDPIC={'03':'life/tee_03.jpg','11':'life/tee_11.jpg'};   // female-model lead photo for these cards
 const APPAREL_ORDER=['01','03','02','11','09','05','04'];  // male, female, male, female ...
 const lead=id=>CARDPIC[id]||`model/${id}.jpg`;
 const photos=id=>[lead(id)].concat((LIFE[id]||[]).map(k=>`life/${k}_${id}.jpg`),CARDPIC[id]?[`model/${id}.jpg`]:[]).filter((x,i,a)=>a.indexOf(x)===i);
